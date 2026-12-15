@@ -26,18 +26,18 @@ test("difficulty labels and internal Elo values match the product scale", () => 
   assert.deepEqual(
     DIFFICULTY_LEVELS.map(({ elo, nameEn, displayElo }) => [elo, displayElo, nameEn]),
     [
-      [1320, "1320", "Beginner"],
-      [1400, "1400", "Novice"],
-      [1500, "1500", "Intermediate"],
-      [1650, "1650", "Club Player"],
-      [1800, "1800", "Strong Club Player"],
-      [2000, "2000", "Expert"],
+      [1320, "800", "Beginner"],
+      [1400, "1000", "Novice"],
+      [1500, "1200", "Developing Player"],
+      [1650, "1400", "Club Beginner"],
+      [1800, "1600", "Club Player"],
+      [2000, "1800", "Strong Club Player"],
+      [2100, "2000", "Expert"],
       [2200, "2200", "Candidate Master (CM) level"],
       [2300, "2300", "FIDE Master (FM) level"],
       [2400, "2400", "International Master (IM) level"],
       [2500, "2500", "Grandmaster (GM) level"],
-      [2700, "2700", "Super-GM level"],
-      [3190, "2900+", "Engines Level"],
+      [3190, "2900+", "Engine level"],
     ],
   );
   assert.equal(STOCKFISH_MIN_ELO, 1320);
