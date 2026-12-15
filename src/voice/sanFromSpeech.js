@@ -130,32 +130,43 @@ export function sanFromSpeech(raw) {
   const tokens = cleaned.split(" ").map(cleanToken).filter(Boolean);
   const hasMate = tokens.some((token) => token === "checkmate" || token === "mate");
   const hasCheck = hasMate || tokens.includes("check");
-  const isCapture = tokens.some((token) => captureWords.has(token));
-  const squares = findSquares(tokens);
-
+  let moveTokens = tokens;
   let promo = "";
   for (let index = 0; index < tokens.length; index += 1) {
-    if (["promote", "promotion", "promotes", "promoting"].includes(tokens[index])) {
-      for (let next = index + 1; next < Math.min(index + 5, tokens.length); next += 1) {
-        if (promoWords.has(tokens[next])) {
-          promo = `=${promoWords.get(tokens[next])}`;
-          break;
-        }
-      }
+    if (!["promote", "promotion", "promotes", "promoting"].includes(tokens[index])) continue;
+    const target = tokens.slice(index + 1, index + 5).find((token) => promoWords.has(token));
+    if (target) {
+      // The promotion target describes the pawn's result, not the moving piece.
+      promo = `=${promoWords.get(target)}`;
+      moveTokens = tokens.slice(0, index);
+      break;
     }
   }
 
-  const pieceIndex = tokens.findIndex((token) => pieceWords.has(token));
+  const squares = findSquares(moveTokens);
+  const lastSquare = squares.at(-1);
+  // Accept "e eight queen" and "d takes e eight queen" on the back rank.
+  if (!promo && lastSquare && /[18]$/.test(lastSquare.square)) {
+    const targetIndex = lastSquare.index + lastSquare.width;
+    const target = promoWords.get(moveTokens[targetIndex]);
+    if (target && !moveTokens.slice(0, targetIndex).some((token) => pieceWords.has(token))) {
+      promo = `=${target}`;
+      moveTokens = moveTokens.slice(0, targetIndex);
+    }
+  }
+
+  const isCapture = moveTokens.some((token) => captureWords.has(token));
+  const pieceIndex = moveTokens.findIndex((token) => pieceWords.has(token));
   if (pieceIndex !== -1 && squares.length) {
-    const piece = pieceWords.get(tokens[pieceIndex]);
+    const piece = pieceWords.get(moveTokens[pieceIndex]);
     const destination = squares[squares.length - 1].square;
     return appendSuffix(`${piece}${isCapture ? "x" : ""}${destination}${promo}`, hasCheck, hasMate);
   }
 
   // Pawn capture: "d takes e five" / "dee takes e5" -> dxe5.
   if (isCapture && squares.length) {
-    const captureIndex = tokens.findIndex((token) => captureWords.has(token));
-    const fromFile = normalizeFile(tokens[Math.max(0, captureIndex - 1)]);
+    const captureIndex = moveTokens.findIndex((token) => captureWords.has(token));
+    const fromFile = normalizeFile(moveTokens[captureIndex - 1]);
     const destination = squares[squares.length - 1].square;
     if (fromFile && destination) {
       return appendSuffix(`${fromFile}x${destination}${promo}`, hasCheck, hasMate);
@@ -163,14 +174,8 @@ export function sanFromSpeech(raw) {
   }
 
   // Pawn move: "e four", "e4", "ee four", etc.
-  if (squares.length) {
-    const lastSquare = squares[squares.length - 1];
-    const destination = lastSquare.square;
-    if (!promo) {
-      const afterSquare = tokens[lastSquare.index + lastSquare.width];
-      if (promoWords.has(afterSquare)) promo = `=${promoWords.get(afterSquare)}`;
-    }
-    return appendSuffix(`${destination}${promo}`, hasCheck, hasMate);
+  if (lastSquare) {
+    return appendSuffix(`${lastSquare.square}${promo}`, hasCheck, hasMate);
   }
 
   // Fallback for text already close to SAN.
