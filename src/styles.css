@@ -528,6 +528,25 @@ input {
     flex-direction: column;
   }
 
+  .navigation-row {
+    overflow-x: visible;
+  }
+
+  .main-nav {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .main-nav a {
+    display: inline-flex;
+    max-width: 100%;
+    min-height: 44px;
+    align-items: center;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
   .utility-actions {
     justify-content: flex-start;
     width: 100%;
