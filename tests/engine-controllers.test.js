@@ -85,17 +85,19 @@ test("gameplay initialization waits for uciok and readyok before searching", () 
 
   assert.deepEqual(worker.messages, ["uci"]);
   worker.emit("uciok");
-  assert.equal(worker.messages.includes(`position fen ${AFTER_E4_FEN}`), false);
+  assert.deepEqual(worker.messages.slice(-2), ["setoption name MultiPV value 1", "isready"]);
+  assert.equal(worker.messages.some((message) => message.startsWith("go ")), false);
   worker.emit("readyok");
 
   assert.deepEqual(ready, [true]);
   assert.deepEqual(worker.messages.slice(-4), [
-    "setoption name UCI_LimitStrength value true",
-    "setoption name UCI_Elo value 1800",
-    "setoption name MultiPV value 1",
+    "setoption name UCI_LimitStrength value false",
+    "setoption name Skill Level value 20",
+    "setoption name MultiPV value 5",
     "isready",
   ]);
   assert.equal(worker.messages.includes(`position fen ${AFTER_E4_FEN}`), false);
+  assert.equal(worker.messages.some((message) => message.startsWith("go ")), false);
 
   worker.emit("readyok");
   assert.deepEqual(worker.messages.slice(-2), [
@@ -127,13 +129,19 @@ test("gameplay controller drains a stopped search before starting the replacemen
   worker.emit("bestmove e7e5");
   assert.deepEqual(completed, []);
   assert.deepEqual(worker.messages.slice(-4), [
-    "setoption name UCI_LimitStrength value true",
-    "setoption name UCI_Elo value 2000",
-    "setoption name MultiPV value 1",
+    "setoption name UCI_LimitStrength value false",
+    "setoption name Skill Level value 20",
+    "setoption name MultiPV value 4",
     "isready",
   ]);
+  assert.equal(worker.messages.includes(`position fen ${START_FEN}`), false);
+  assert.equal(worker.messages.filter((message) => message.startsWith("go ")).length, 1);
 
   worker.emit("readyok");
+  assert.deepEqual(worker.messages.slice(-2), [
+    `position fen ${START_FEN}`,
+    "go movetime 1000",
+  ]);
   worker.emit("bestmove e2e4");
   assert.deepEqual(completed, [["e2e4", START_FEN]]);
 });
