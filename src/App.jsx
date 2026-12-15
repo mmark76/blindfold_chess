@@ -272,6 +272,7 @@ export default function App() {
   const [showAnalyticsChoices, setShowAnalyticsChoices] = useState(() => (
     shouldShowAnalyticsNotice()
   ));
+  const [showAnalyticsDetails, setShowAnalyticsDetails] = useState(false);
 
   const copy = COPY[language] || COPY.en;
   const speechSupported = Boolean(SpeechRecognition);
@@ -798,12 +799,14 @@ export default function App() {
     setShowHowToPlay(false);
     setShowSettings(false);
     setLegalSection(null);
+    setShowAnalyticsDetails(true);
     setShowAnalyticsChoices(true);
   }
 
   function closeAnalyticsChoices() {
     dismissAnalyticsNotice();
     setShowAnalyticsChoices(false);
+    setShowAnalyticsDetails(false);
   }
 
   function openEvaluationPanel() {
@@ -1058,6 +1061,7 @@ export default function App() {
 
       <AnalyticsConsentBanner
         forceOpen={showAnalyticsChoices}
+        showDetails={showAnalyticsDetails}
         language={language}
         onClose={closeAnalyticsChoices}
       />
